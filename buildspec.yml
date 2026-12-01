@@ -4,8 +4,8 @@ phases:
   pre_build:
     commands:
       - echo "--- PRE_BUILD PHASE STARTED ---"
-      - echo "AWS Account ID is: $AWS_ACCOUNT_ID"
-      - echo "AWS Region is: $AWS_DEFAULT_REGION"
+      - echo "AWS Account ID is:$AWS_ACCOUNT_ID"
+      - echo "AWS Region is:$AWS_DEFAULT_REGION"
       
       # 1. Construct the ECR Registry URL (without repo name)
       - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
