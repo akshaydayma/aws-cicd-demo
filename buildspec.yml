@@ -3,22 +3,45 @@ version: 0.2
 phases:
   pre_build:
     commands:
-      - echo Logging in to Amazon ECR...
-      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/aws-cicd-demo
+      - echo "--- PRE_BUILD PHASE STARTED ---"
+      - echo "AWS Account ID is: $AWS_ACCOUNT_ID"
+      - echo "AWS Region is: $AWS_DEFAULT_REGION"
+      
+      # 1. Construct the ECR Registry URL (without repo name)
+      - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - echo "Logging into ECR at $REPO_URI..."
+      
+      # 2. Login to ECR
       - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $REPO_URI
-      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
-      - echo Image tag will be $IMAGE_TAG
+
   build:
     commands:
-      - echo Building Docker image...
-      - docker build -t $REPO_URI:$IMAGE_TAG .
+      - echo "--- BUILD PHASE STARTED ---"
+      
+      # 3. Create an image tag using the Git commit hash (first 7 characters)
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
+      - echo "Image Tag will be: $IMAGE_TAG"
+      
+      # 4. Construct full image URI (Registry URL + Repo Name + Tag)
+      # Make sure 'aws-cicd-demo' matches your exact ECR repository name
+      - IMAGE_URI=$REPO_URI/aws-cicd-demo:$IMAGE_TAG
+      - echo "Full Image URI is: $IMAGE_URI"
+      
+      # 5. Build the Docker image
+      - echo "Building the Docker image..."
+      - docker build -t $IMAGE_URI .
+
   post_build:
     commands:
-      - echo Pushing image to ECR...
-      - docker push $REPO_URI:$IMAGE_TAG
-      - echo Writing image definition...
-      - printf '{"ImageURI":"%s"}' $REPO_URI:$IMAGE_TAG > imageDetail.json
+      - echo "--- POST_BUILD PHASE STARTED ---"
+      
+      # 6. Push the image to ECR
+      - echo "Pushing the Docker image to ECR..."
+      - docker push $IMAGE_URI
+      
+      # 7. Create the image definitions file (useful if you add an ECS deploy stage later)
+      - echo "Writing image definitions file..."
+      - printf '{"ImageURI":"%s"}' $IMAGE_URI > imageDetail.json
 
 artifacts:
   files:
