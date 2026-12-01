@@ -20,12 +20,12 @@ phases:
       
       # 3. Create an image tag using the Git commit hash (first 7 characters)
       - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
-      - echo "Image Tag will be: $IMAGE_TAG"
+      - echo "Image Tag will be:$IMAGE_TAG"
       
       # 4. Construct full image URI (Registry URL + Repo Name + Tag)
       # Make sure 'aws-cicd-demo' matches your exact ECR repository name
       - IMAGE_URI=$REPO_URI/aws-cicd-demo:$IMAGE_TAG
-      - echo "Full Image URI is: $IMAGE_URI"
+      - echo "Full Image URI is:$IMAGE_URI"
       
       # 5. Build the Docker image
       - echo "Building the Docker image..."
